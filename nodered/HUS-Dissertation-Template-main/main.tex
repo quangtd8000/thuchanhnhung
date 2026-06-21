@@ -1,0 +1,191 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Đồ án: Hệ thống cảnh báo và phòng chữa cháy thông minh dựa trên Arduino Uno và ESP32-C3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[
+12pt,
+oneside,
+english,
+doublespacing,
+nolistspacing,
+liststotoc,
+parskip,
+headsepline,
+chapterinoneline,
+]{HUSdissertation}
+
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\allowdisplaybreaks
+\usepackage[backend=biber,style=numeric,citestyle=ieee,natbib=true,sorting=none]{biblatex}
+\addbibresource{main.bib}
+\AtBeginBibliography{\sloppy\setlength{\emergencystretch}{3em}}
+\usepackage[autostyle=true]{csquotes}
+
+\RequirePackage{setlst}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{subfigure}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage{titlesec}
+
+\titleformat{\section}
+{\normalfont\fontsize{13}{13}\bfseries}{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\normalfont\fontsize{13}{13}\bfseries\itshape}{\thesubsection}{1em}{}
+
+\usepackage{fancyvrb}
+\fvset{tabsize=4,vspace=0pt,fontsize=\footnotesize}
+
+\usepackage{longtable}
+\usepackage[figuresright]{rotating}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{indentfirst}
+\newcommand{\keyword}[1]{\textbf{#1}}
+\newcommand{\tabhead}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\bfseries#1}}
+\newcommand{\option}[1]{\texttt{\itshape#1}}
+
+\AtBeginDocument{%
+	\renewcommand{\contentsname}{Mục lục}%
+	\renewcommand{\listfigurename}{Danh sách hình vẽ}%
+	\renewcommand{\listtablename}{Danh sách bảng}%
+	\renewcommand{\abbrevname}{Danh sách tên viết tắt}%
+	\renewcommand{\chaptername}{Chương}%
+	\renewcommand{\figurename}{Hình}%
+	\renewcommand{\tablename}{Bảng}%
+	\renewcommand{\bibname}{Tài liệu tham khảo}%
+	\renewcommand{\acknowledgementname}{Lời cảm ơn}%
+}
+
+%----------------------------------------------------------------------------------------
+%	THÔNG TIN ĐỒ ÁN
+%----------------------------------------------------------------------------------------
+
+\author{Nhóm 8}
+\thesistitle{Thiết kế và triển khai hệ thống cảnh báo và phòng chữa cháy thông minh dựa trên nền tảng Arduino Uno và ESP32-C3}
+
+\supervisor {TS. Đỗ Anh Tuấn}
+\supervisorr{}
+
+\field{Ngành Kỹ thuật điện tử và Tin học}
+\program{Chương trình đào tạo chuẩn}
+\doctype{Báo cáo môn học: Thực hành lập trình nhúng}
+
+\university{\href{http://hus.vnu.edu.vn}{Trường Đại học Khoa học Tự nhiên}}
+\department{\href{http://hus.vnu.edu.vn/gioi-thieu/co-cau-to-chuc/khoa-truc-thuoc/khoa-vat-ly.html}{Khoa Vật lý}}
+
+\AtBeginDocument{
+	\hypersetup{pdftitle=\ttitle}
+	\hypersetup{pdfauthor=\authorname}
+}
+
+\begin{document}
+\nocite{*}
+
+\lstset{style=codeC}
+
+\frontmatter
+\pagestyle{plain}
+
+\include{main-cover}
+\include{sub-cover}
+\include{Chapters/Members}
+
+%----------------------------------------------------------------------------------------
+%	LỜI CẢM ƠN
+%----------------------------------------------------------------------------------------
+
+\begin{acknowledgements}
+	\addchaptertocentry{\acknowledgementname}
+	\thispagestyle{empty}
+	\noindent\hspace*{0.5cm}Chúng em xin bày tỏ lòng biết ơn sâu sắc đến giáo viên hướng dẫn TS. Đỗ Anh Tuấn, người đã luôn tận tình hướng dẫn, theo sát và hỗ trợ chúng em trong suốt quá trình thực hiện dự án.
+	
+	Chúng em cũng xin gửi lời tri ân chân thành đến các thầy cô giáo trong Khoa Vật lý - ngành Kỹ thuật Điện tử và Tin học, Trường Đại học Khoa học Tự nhiên, Đại học Quốc gia Hà Nội đã giảng dạy và trang bị những kiến thức nền tảng quý báu giúp chúng em hoàn thành báo cáo này.
+
+	Mặc dù đã nỗ lực hết mình nhưng bài báo cáo không tránh khỏi những thiếu sót. Chúng em rất mong nhận được các ý kiến đóng góp từ thầy cô để đề tài được hoàn thiện hơn.
+\end{acknowledgements}
+
+\begin{spacing}{1.15}
+	\tableofcontents
+\end{spacing}
+
+\begin{spacing}{1.15}
+	\listoffigures
+\end{spacing}
+
+\begin{spacing}{1.15}
+	\listoftables
+\end{spacing}
+
+%----------------------------------------------------------------------------------------
+%	DANH SÁCH TÊN VIẾT TẮT
+%----------------------------------------------------------------------------------------
+
+\begin{abbreviations}{>{\bfseries\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+ADC & Analog-to-Digital Converter, bộ chuyển đổi tương tự sang số \\
+API & Application Programming Interface, giao diện lập trình ứng dụng \\
+ASCII & American Standard Code for Information Interchange, chuẩn mã hóa ký tự \\
+GND & Ground, điểm nối đất chung \\
+GPIO & General Purpose Input/Output, chân vào/ra số đa dụng \\
+I2C & Inter-Integrated Circuit, chuẩn giao tiếp nối tiếp 2 dây song hướng \\
+IoT & Internet of Things, mạng lưới vạn vật kết nối Internet \\
+JSON & JavaScript Object Notation, định dạng trao đổi dữ liệu dạng văn bản nhẹ \\
+LCD & Liquid Crystal Display, màn hình tinh thể lỏng \\
+LPG & Liquefied Petroleum Gas, khí dầu mỏ hóa lỏng (khí gas gia đình) \\
+MCU & Microcontroller Unit, vi điều khiển \\
+MQTT & Message Queuing Telemetry Transport, giao thức truyền thông điệp gọn nhẹ \\
+PCCC & Phòng cháy chữa cháy \\
+PWM & Pulse Width Modulation, điều chế độ rộng xung \\
+QoS & Quality of Service, chất lượng dịch vụ truyền tin MQTT \\
+RSSI & Received Signal Strength Indicator, chỉ số cường độ tín hiệu sóng không dây \\
+UART & Universal Asynchronous Receiver/Transmitter, chuẩn truyền thông nối tiếp bất đồng bộ \\
+\end{abbreviations}
+
+%----------------------------------------------------------------------------------------
+%	DANH SÁCH KÝ HIỆU
+%----------------------------------------------------------------------------------------
+
+\begin{symbols}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
+$T$ & Nhiệt độ môi trường đo được từ cảm biến SHT31 ($^{\circ}\text{C}$) \\
+$H$ & Độ ẩm tương đối của không khí từ cảm biến SHT31 ($\%$) \\
+$V_{gas}$ & Giá trị ADC đọc được từ cảm biến rò rỉ khí gas MQ-2 ($0 \div 1023$) \\
+$V_{flame}$ & Giá trị ADC đọc được từ cảm biến ngọn lửa hồng ngoại ($0 \div 1023$) \\
+$f_{\mathrm{CPU}}$ & Tần số dao động xung nhịp của vi điều khiển (16 MHz đối với Arduino Uno R3) \\
+$B$ & Tốc độ baud của giao tiếp UART giữa Uno và ESP32-C3 (9600 bps) \\
+\end{symbols}
+
+%----------------------------------------------------------------------------------------
+%	NỘI DUNG CHÍNH
+%----------------------------------------------------------------------------------------
+
+\mainmatter
+\pagestyle{plain}
+
+\include{Chapters/Chapter0}
+\include{Chapters/Chapter1}
+\include{Chapters/Chapter2}
+\include{Chapters/Chapter3}
+\include{Chapters/Chapter4}
+\include{Chapters/Chapter5}
+
+\begin{spacing}{1.15}
+	\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+\end{spacing}
+
+%----------------------------------------------------------------------------------------
+%	PHỤ LỤC
+%----------------------------------------------------------------------------------------
+
+\appendix
+\include{Appendices/AppendixA}
+\include{Appendices/AppendixB}
+
+\end{document}

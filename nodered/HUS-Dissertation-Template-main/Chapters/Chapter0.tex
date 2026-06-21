@@ -1,0 +1,23 @@
+% MỞ ĐẦU (LỜI MỞ ĐẦU - Chương 0)
+
+\chapter*{MỞ ĐẦU} % Tên của chương
+\addcontentsline{toc}{chapter}{MỞ ĐẦU} % Thêm tên chương vào mục lục
+
+\label{Chapter0}
+
+Trong thời đại đô thị hóa và phát triển công nghiệp mạnh mẽ như hiện nay, nguy cơ xảy ra hỏa hoạn tại các nhà xưởng, hộ gia đình và khu dân cư luôn là mối hiểm họa thường trực. Các vụ cháy nổ không chỉ gây ra tổn thất to lớn về tài sản mà còn đe dọa trực tiếp đến tính mạng con người. Thực tế cho thấy, phần lớn thiệt hại nghiêm trọng của hỏa hoạn bắt nguồn từ việc phát hiện đám cháy muộn và phản ứng chữa cháy ban đầu không kịp thời. Do đó, việc nghiên cứu và ứng dụng các hệ thống cảnh báo sớm và tự động phòng ngừa hỏa hoạn là một yêu cầu vô cùng cấp thiết.
+
+Sự bùng nổ của cuộc cách mạng công nghiệp lần thứ tư (Công nghiệp 4.0) với trọng tâm là Internet vạn vật (IoT) và kỹ thuật tự động hóa đã mở ra những giải pháp công nghệ mới. Các hệ thống nhúng thông minh hiện nay có khả năng thu thập dữ liệu từ các cảm biến nhiệt độ, độ ẩm, khí gas và ngọn lửa theo thời gian thực, từ đó tự động đưa ra các quyết định xử lý nhanh chóng tại chỗ (như kích hoạt còi báo động, bật quạt hút khói và phun nước dập lửa). Đồng thời, thông qua kết nối mạng không dây, hệ thống có thể truyền dữ liệu trạng thái và nhận lệnh điều khiển từ xa, giúp người vận hành theo dõi và ứng phó kịp thời dù không có mặt tại hiện trường.
+
+Xuất phát từ nhu cầu thực tiễn đó, đề tài **"Thiết kế và triển khai hệ thống cảnh báo và phòng chữa cháy thông minh dựa trên nền tảng Arduino Uno và ESP32-C3"** được thực hiện nhằm xây dựng một mô hình hệ thống cảnh báo sớm và chữa cháy cục bộ tự động kết hợp giám sát qua đám mây. Hệ thống sử dụng vi điều khiển **Arduino Uno R3** để xử lý nhanh chóng dữ liệu cảm biến và lái động cơ dập lửa/hút khói tại chỗ, kết hợp với module **ESP32-C3** để kết nối mạng WiFi và trao đổi dữ liệu với dashboard **Node-RED** từ xa thông qua giao thức truyền thông **MQTT**.
+
+Báo cáo này được cấu trúc thành các nội dung chính như sau:
+\begin{itemize}
+    \item \textbf{Chương 1 - Tổng quan đề tài:} Giới thiệu bối cảnh, lý do chọn đề tài, mục tiêu và phương pháp tiếp cận của hệ thống.
+    \item \textbf{Chương 2 - Linh kiện hệ thống:} Trình bày chi tiết thông số kỹ thuật, cấu tạo và nguyên lý hoạt động của các linh kiện phần cứng (Arduino, ESP32-C3, các cảm biến SHT31, MQ-2, cảm biến ngọn lửa và mạch cầu H L298N).
+    \item \textbf{Chương 3 - Sơ đồ mạch và Giải thuật điều khiển:} Mô tả sơ đồ đấu nối phần cứng, cấu trúc định dạng khung dữ liệu truyền nối tiếp UART giữa hai vi điều khiển, và lưu đồ giải thuật chi tiết của phần mềm.
+    \item \textbf{Chương 4 - Giao diện giám sát Node-RED và Kết quả thử nghiệm:} Giới thiệu giao diện dashboard điều khiển, cấu trúc bản tin JSON telemetry và phân tích kết quả kiểm thử hệ thống.
+    \item \textbf{Chương 5 - Tổng kết và Hướng phát triển:} Đánh giá những kết quả đạt được và đề xuất các hướng nâng cấp hệ thống trong tương lai.
+\end{itemize}
+
+Thông qua quá trình nghiên cứu và thực hiện dự án này, nhóm chúng em có cơ hội củng cố các kiến thức về lập trình nhúng Bare-metal, giao tiếp ngoại vi (I2C, UART, ADC), thiết kế mạch điện, xử lý tín hiệu cảm biến và tích hợp hệ thống IoT, tạo tiền đề quan trọng cho quá trình học tập và nghiên cứu sau này.

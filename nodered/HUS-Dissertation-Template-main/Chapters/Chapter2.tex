@@ -1,0 +1,178 @@
+% Chương 2: LINH KIỆN CỦA HỆ THỐNG
+
+\chapter{LINH KIỆN CỦA HỆ THỐNG}
+\label{Chapter2}
+
+Hệ thống cảnh báo và phòng chữa cháy thông minh được cấu thành từ hai khối vi điều khiển trung tâm và các module cảm biến, cơ cấu chấp hành khác nhau. Trong chương này, chúng ta sẽ tìm hiểu chi tiết về thông số kỹ thuật, cấu tạo và nguyên lý hoạt động của từng linh kiện được sử dụng trong hệ thống.
+
+\section{Vi điều khiển chính - Arduino Uno R3}
+
+Arduino Uno R3 là bo mạch vi điều khiển mã nguồn mở dựa trên chip vi điều khiển 8-bit ATmega328P của hãng Microchip (trước đây là Atmel). Đây là bộ xử lý trung tâm tại chỗ của hệ thống, thực hiện nhiệm vụ đọc dữ liệu cảm biến, hiển thị lên màn hình LCD, giao tiếp UART và trực tiếp ra quyết định bật còi/quạt/bơm khi phát hiện nguy cơ cháy nổ.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.6\textwidth}{\centering \textbf{HÌNH ẢNH ARDUINO UNO R3} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Bo mạch vi điều khiển Arduino Uno R3.}
+	\label{fig:arduino_uno}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Vi điều khiển:} ATmega328P.
+    \item \textbf{Điện áp hoạt động:} 5V (cấp qua cổng USB hoặc chân 5V).
+    \item \textbf{Điện áp đầu vào khuyên dùng:} 7V - 12V (cấp qua jack DC tròn).
+    \item \textbf{Số chân Digital I/O:} 14 chân (trong đó có 6 chân hỗ trợ đầu ra PWM).
+    \item \textbf{Số chân Analog Input:} 6 chân (A0 - A5, độ phân giải ADC 10-bit).
+    \item \textbf{Dòng điện cực đại trên mỗi chân I/O:} 20 mA.
+    \item \textbf{Bộ nhớ Flash:} 32 KB (với 0.5 KB dùng cho Bootloader).
+    \item \textbf{SRAM:} 2 KB; \textbf{EEPROM:} 1 KB.
+    \item \textbf{Tần số xung nhịp thạch anh:} 16 MHz.
+\end{itemize}
+
+\subsection{Nguyên lý hoạt động}
+Arduino Uno R3 chạy chương trình được nạp sẵn theo vòng lặp tuần hoàn. Khi khởi động, chương trình thực thi hàm `setup()` một lần duy nhất để thiết lập cấu hình các chân I/O và khởi tạo các giao tiếp như I2C và Serial. Sau đó, vi điều khiển liên tục thực thi hàm `loop()` để kiểm tra trạng thái các chân đầu vào, thực hiện các phép toán xử lý dữ liệu và xuất tín hiệu điều khiển ra các chân đầu ra.
+
+\section{Module truyền thông IoT - ESP32-C3}
+
+ESP32-C3 là chip SoC (System on Chip) giá rẻ của hãng Espressif Systems. Nó được xây dựng dựa trên kiến trúc tập lệnh mã nguồn mở RISC-V 32-bit đơn nhân, tích hợp sẵn kết nối Wi-Fi 2.4 GHz và Bluetooth 5.0 (LE). Trong hệ thống, ESP32-C3 đóng vai trò là một cổng truyền thông (IoT Gateway), nhận dữ liệu đo từ Arduino qua giao tiếp UART và gửi lên MQTT Broker, đồng thời nhận lệnh điều khiển từ Node-RED gửi xuống Arduino.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.6\textwidth}{\centering \textbf{HÌNH ẢNH MODULE ESP32-C3} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Module truyền thông Wi-Fi và Bluetooth ESP32-C3.}
+	\label{fig:esp32c3}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Kiến trúc lõi:} RISC-V 32-bit, tần số hoạt động lên tới 160 MHz.
+    \item \textbf{Bộ nhớ:} 400 KB SRAM, hỗ trợ bộ nhớ Flash ngoài (thường là 4 MB).
+    \item \textbf{Kết nối không dây:} Wi-Fi 802.11 b/g/n (băng tần 2.4 GHz) và Bluetooth 5.0.
+    \item \textbf{Điện áp hoạt động:} 3.0V - 3.6V (bo mạch phát triển thường tích hợp IC ổn áp hạ xuống 3.3V từ nguồn 5V USB).
+    \item \textbf{LED RGB WS2812 onboard:} Đèn LED lập trình được kết nối với GPIO10 dùng để chỉ báo trạng thái kết nối WiFi (nhấp nháy đỏ), MQTT (sáng vàng) và hoạt động truyền thông (nhấp nháy xanh dương).
+\end{itemize}
+
+\section{Cảm biến nhiệt độ và độ ẩm SHT31}
+
+SHT31 là cảm biến nhiệt độ và độ ẩm kỹ thuật số thế hệ mới của hãng Sensirion. So với các cảm biến phổ thông dòng DHT (như DHT11 hay DHT22), SHT31 có độ chính xác cao hơn vượt trội, tốc độ phản hồi nhanh và khả năng chống nhiễu mạnh nhờ giao tiếp kỹ thuật số I2C thay vì truyền xung một dây đơn giản. Cảm biến này dùng để giám sát nhiệt độ môi trường, phát hiện sự gia tăng nhiệt độ bất thường báo hiệu đám cháy.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.5\textwidth}{\centering \textbf{HÌNH ẢNH CẢM BIẾN SHT31} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Module cảm biến nhiệt độ và độ ẩm SHT31.}
+	\label{fig:sht31_sensor}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Điện áp hoạt động:} 2.4V đến 5.5V (hệ thống cấp nguồn 5V từ Arduino).
+    \item \textbf{Giao tiếp:} I2C (tần số tối đa 1 MHz), địa chỉ mặc định là `0x44` (có thể đổi sang `0x45`).
+    \item \textbf{Dải đo nhiệt độ:} -40°C đến +125°C, độ chính xác điển hình là $\pm$0.2°C.
+    \item \textbf{Dải đo độ ẩm:} 0% đến 100% RH, độ chính xác điển hình là $\pm$2% RH.
+    \item \textbf{Thời gian phản hồi:} 8 giây (đối với độ ẩm) và 2 giây (đối với nhiệt độ).
+\end{itemize}
+
+\section{Cảm biến khí gas và khói MQ-2}
+
+MQ-2 là cảm biến khí bán dẫn thuộc dòng cảm biến MQ, hoạt động như một điện trở hóa học (chemiresistor). Nó nhạy với các loại khí dễ cháy và khói, đặc biệt là khí gas hóa lỏng (LPG), metan, propan, cacbon monoxit (CO) và khói bụi mịn sinh ra từ các đám cháy. Cảm biến này được mắc vào chân analog A2 của Arduino.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.5\textwidth}{\centering \textbf{HÌNH ẢNH CẢM BIẾN MQ-2} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Cảm biến phát hiện khí gas và khói MQ-2.}
+	\label{fig:mq2_sensor}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Điện áp hoạt động:} 5V $\pm$ 0.1V DC.
+    \item \textbf{Dòng tiêu thụ điện:} Khoảng 150 mA (do có cuộn dây nung nóng bên trong).
+    \item \textbf{Công suất tiêu thụ của bộ nung:} $\le$ 800 mW.
+    \item \textbf{Dải phát hiện khí:} 300 ppm đến 10,000 ppm đối với các khí combustible.
+    \item \textbf{Tín hiệu ngõ ra:} Cung cấp ngõ ra Analog (chân AO) tỷ lệ thuận với nồng độ khí gas/khói và ngõ ra Digital (chân DO) qua bộ so sánh LM393 có thể điều chỉnh ngưỡng bằng biến trở.
+\end{itemize}
+
+\subsection{Nguyên lý hoạt động}
+Cảm biến MQ-2 sử dụng chất nhạy cảm bề mặt là Thiếc Oxit ($\mathrm{SnO_2}$) có độ dẫn điện thấp trong không khí sạch. Khi được cấp nguồn, cuộn dây nung bên trong sẽ đốt nóng lớp oxide kim loại lên khoảng 200°C - 300°C. Ở nhiệt độ cao này, oxy trong không khí bị hấp phụ lên bề mặt oxide và lấy đi các electron tự do của thiếc, tạo ra một vùng nghèo điện tử và làm điện trở của cảm biến tăng cao. 
+
+Khi xuất hiện khí dễ cháy hoặc khói trong môi trường, chúng phản ứng hóa học khử với lượng oxy đã hấp phụ trên bề mặt oxide, giải phóng các electron trở lại cho lớp dẫn điện. Kết quả là điện trở của cảm biến giảm mạnh, làm tăng điện áp ngõ ra tại chân Analog AO. Arduino Uno đọc giá trị điện áp này qua bộ biến đổi ADC (A2) để xác định mức độ nguy hiểm của khí gas rò rỉ hoặc khói cháy.
+
+\section{Cảm biến ngọn lửa (Flame Sensor)}
+
+Cảm biến ngọn lửa là thiết bị điện tử nhạy cảm với ánh sáng hồng ngoại phát ra từ ngọn lửa của các vụ cháy. Cảm biến này sử dụng một transistor quang (phototransistor) thu hồng ngoại có phủ lớp lọc đặc biệt để tránh nhiễu từ ánh sáng khả kiến thường ngày. Cảm biến ngõ ra analog được kết nối với chân A3 của Arduino Uno.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.5\textwidth}{\centering \textbf{HÌNH ẢNH CẢM BIẾN NGỌN LỬA} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Module cảm biến ngọn lửa hồng ngoại.}
+	\label{fig:flame_sensor}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Dải bước sóng phát hiện:} 760 nm đến 1100 nm (vùng hồng ngoại gần).
+    \item \textbf{Góc phát hiện ngọn lửa:} Khoảng 60 độ.
+    \item \textbf{Điện áp hoạt động:} 3.3V - 5V DC.
+    \item \textbf{Khoảng cách phát hiện lửa điển hình:} 20 cm đến 100 cm (phụ thuộc vào kích thước ngọn lửa).
+\end{itemize}
+
+\subsection{Nguyên lý hoạt động}
+Khi xảy ra hỏa hoạn, ngọn lửa phát sinh sẽ bức xạ ra năng lượng ánh sáng hồng ngoại mạnh mẽ ở bước sóng khoảng 940 nm. Khi các photon hồng ngoại chiếu trúng vào lớp bán dẫn của photodiode/phototransistor trên cảm biến, chúng giải phóng các cặp hạt tải điện tự do (electron và lỗ trống). Hiện tượng này làm tăng mạnh độ dẫn điện của cảm biến (điện trở giảm cực nhanh). 
+
+Mạch phân áp trên module cảm biến sẽ chuyển đổi sự thay đổi điện trở này thành tín hiệu điện áp analog (AO). Vì cảm biến được thiết kế hoạt động theo mức ngõ ra kéo xuống thấp khi có lửa, giá trị ADC đọc được trên Arduino Uno tại chân A3 sẽ giảm mạnh khi ngọn lửa tiếp cận. Ngưỡng báo cháy được thiết lập trong phần mềm là giá trị ADC dưới 300.
+
+\section{Mạch điều khiển động cơ L298N}
+
+Module điều khiển động cơ L298N dựa trên IC cầu H đôi công suất lớn L298 của hãng STMicroelectronics. Module này dùng để điều khiển chiều và tốc độ quay của hai động cơ DC công suất nhỏ, cụ thể trong dự án này là động cơ Quạt thông gió hút khói và động cơ Máy bơm nước chữa cháy mini.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.5\textwidth}{\centering \textbf{HÌNH ẢNH MẠCH CẦU H L298N} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Mạch cầu H đôi L298N điều khiển động cơ.}
+	\label{fig:l298n_driver}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{IC điều khiển chính:} L298N cầu H đôi.
+    \item \textbf{Điện áp cấp cho động cơ (VMS):} 5V - 35V DC (hệ thống dùng nguồn 5V).
+    \item \textbf{Điện áp điều khiển logic (VSS):} 5V DC.
+    \item \textbf{Dòng điện đỉnh ngõ ra động cơ:} 2A mỗi kênh.
+    \item \textbf{Chân điều khiển logic:} IN1, IN2 (điều khiển kênh A - Quạt); IN3, IN4 (điều khiển kênh B - Bơm).
+\end{itemize}
+
+\subsection{Nguyên lý hoạt động}
+Để bật Quạt, Arduino xuất tín hiệu logic `IN1 = HIGH` và `IN2 = LOW` (hoặc ngược lại) để dòng điện chạy qua kênh A theo một chiều cố định, làm cánh quạt quay hướng hút khói ra ngoài. Để tắt Quạt, Arduino đặt `IN1 = LOW` và `IN2 = LOW`. 
+
+Nguyên lý tương tự được áp dụng cho Máy bơm chữa cháy ở kênh B bằng hai chân điều khiển logic IN3 và IN4 nối tới các chân GPIO 5 và 6 của Arduino Uno. Khi phát hiện lửa, Arduino đặt `IN3 = HIGH` và `IN4 = LOW` để kích hoạt bơm nước phun dập tắt ngọn lửa.
+
+\section{Màn hình hiển thị LCD 16x2 giao tiếp I2C}
+
+Màn hình LCD 16x2 hiển thị 2 dòng ký tự, mỗi dòng tối đa 16 ký tự. Để giảm số lượng chân kết nối với Arduino Uno từ 6 chân dữ liệu song song xuống còn 2 chân truyền nối tiếp, LCD được tích hợp thêm mạch chuyển đổi giao tiếp I2C sử dụng IC PCF8574.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.6\textwidth}{\centering \textbf{HÌNH ẢNH MÀN HÌNH LCD 16X2 I2C} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Màn hình hiển thị LCD 16x2 tích hợp adapter I2C PCF8574.}
+	\label{fig:lcd_1602_i2c}
+\end{figure}
+
+\subsection{Thông số kỹ thuật chính}
+\begin{itemize}
+    \item \textbf{Số dòng hiển thị:} 2 dòng, 16 cột ký tự.
+    \item \textbf{Bộ điều khiển LCD gốc:} HD44780 hoặc tương thích.
+    \item \textbf{Mạch chuyển I2C:} PCF8574. Giao tiếp qua 2 chân SDA (A4) và SCL (A5).
+    \item \textbf{Địa chỉ I2C điển hình:} `0x27` (hoặc `0x3F`).
+    \item \textbf{Điện áp hoạt động:} 5V DC. Có biến trở tinh chỉnh độ tương phản (contrast) ở mặt sau.
+\end{itemize}
+
+\section{Còi báo động (Buzzer)}
+
+Còi báo động là một còi điện từ active buzzer hoạt động ở điện áp 5V. Khác với passive buzzer cần nguồn xung PWM tần số cao để phát nhạc, active buzzer tích hợp sẵn mạch tạo dao động bên trong, do đó chỉ cần cấp điện áp mức cao (5V) vào chân tín hiệu điều khiển, còi sẽ tự động phát âm thanh cảnh báo "bíp bíp" chói tai. Còi báo được kết nối với chân D2 của Arduino Uno, đóng vai trò phát tín hiệu cảnh báo khẩn cấp khi nồng độ khí gas rò rỉ vượt ngưỡng hoặc phát hiện có ngọn lửa bùng phát.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][4cm][c]{0.4\textwidth}{\centering \textbf{HÌNH ẢNH CÒI BÁO BUZZER} \\ (Người dùng bổ sung hình ảnh sau)}}
+	\caption{Còi báo động active buzzer 5V.}
+	\label{fig:active_buzzer}
+\end{figure}

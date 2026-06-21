@@ -1,0 +1,52 @@
+% Chương 1: TỔNG QUAN ĐỀ TÀI
+
+\chapter{TỔNG QUAN ĐỀ TÀI}
+\label{Chapter1}
+
+\section{Lý do chọn đề tài}
+
+Hỏa hoạn luôn là một trong những thảm họa nghiêm trọng gây tổn thất lớn về tính mạng và tài sản của con người. Tại các khu công nghiệp, hộ gia đình hay khu chung cư, việc tích tụ khí gas rò rỉ hoặc xuất hiện các nguồn nhiệt bất thường là những nguyên nhân phổ biến dẫn đến cháy nổ. Các vụ tai nạn này thường bắt nguồn từ sự thiếu kiểm soát hoặc phát hiện trễ các yếu tố nguy cơ. 
+
+Các phương pháp giám sát truyền thống, như đầu báo khói hoặc đầu báo nhiệt đơn lẻ, thường chỉ đưa ra cảnh báo tại chỗ (hú còi) mà không có khả năng tự động xử lý sự cố (như bật quạt hút khí độc, bật máy bơm phun nước dập lửa cục bộ) và cũng không thể thông báo trạng thái nguy hiểm đến người dùng từ xa. Khi hỏa hoạn xảy ra ở các khu vực không có người trực, thời gian vàng để khống chế đám cháy bị trôi qua, dẫn đến những thiệt hại khôn lường.
+
+Sự phát triển mạnh mẽ của công nghệ bán dẫn và Internet vạn vật (IoT) đã cung cấp các công cụ đắc lực để giải quyết triệt để bài toán này. Bằng cách kết hợp các vi điều khiển chi phí thấp nhưng hiệu năng cao như Arduino Uno R3 và module WiFi ESP32-C3, chúng ta có thể thiết kế một hệ thống giám sát và cảnh báo phòng chữa cháy thông minh. Hệ thống không chỉ thu thập các thông số vật lý của môi trường để ra quyết định xử lý tự động tại chỗ mà còn truyền tải các dữ liệu này lên đám mây thông qua giao thức truyền tin gọn nhẹ MQTT, cho phép người dùng giám sát và can thiệp điều khiển các thiết bị chấp hành từ xa thông qua giao diện Node-RED trên điện thoại hoặc máy tính.
+
+Việc thiết kế đề tài **"Hệ thống cảnh báo và phòng chữa cháy thông minh"** là sự kết hợp hài hòa giữa kỹ thuật điện tử nhúng phần cứng, lập trình phần mềm bare-metal thời gian thực và công nghệ IoT truyền thông không dây, mang lại ý nghĩa thực tiễn cao trong đời sống hiện đại.
+
+\section{Mục tiêu của đề tài}
+
+Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế và chế tạo một mô hình hệ thống cảnh báo sớm và phòng chữa cháy thông minh, có khả năng vận hành tự động tại chỗ đồng thời tích hợp khả năng giám sát và điều khiển thủ công từ xa qua Internet.
+
+Các mục tiêu cụ thể bao gồm:
+\begin{itemize}
+    \item Thiết kế mạch nguyên lý và ghép nối thành công vi điều khiển Arduino Uno R3 với các cảm biến SHT31, MQ-2, cảm biến ngọn lửa, màn hình LCD 16x2 và module điều khiển động cơ L298N.
+    \item Lập trình thuật toán đọc và xử lý dữ liệu chính xác từ các cảm biến: SHT31 (nhiệt độ, độ ẩm qua giao tiếp I2C), MQ-2 (nồng độ khói/gas qua ADC), và cảm biến lửa (tia hồng ngoại qua ADC).
+    \item Xây dựng cơ chế logic cảnh báo tự động cục bộ: tự động kích hoạt quạt thông gió thông qua mạch L298N khi nồng độ khí gas vượt ngưỡng; tự động bật máy bơm nước dập lửa và còi báo động (Buzzer) khi phát hiện ngọn lửa.
+    \item Triển khai giao thức truyền thông UART nối tiếp giữa Arduino Uno R3 và ESP32-C3 để truyền gói tin telemetry định kỳ và nhận các lệnh điều khiển từ xa.
+    \item Lập trình ESP32-C3 kết nối WiFi và cấu hình MQTT Client để truyền dữ liệu lên MQTT Broker công cộng.
+    \item Thiết kế giao diện Dashboard giám sát trực quan trên Node-RED để hiển thị các biểu đồ thông số nhiệt độ, độ ẩm, nồng độ khí gas, trạng thái cháy và các nút nhấn điều khiển cưỡng bức quạt/bơm từ xa.
+\end{itemize}
+
+\section{Phạm vi thực hiện}
+
+Đề tài tập trung nghiên cứu thiết kế và thử nghiệm hệ thống ở quy mô mô hình thử nghiệm phòng thí nghiệm (mô hình hóa). Hệ thống phần cứng bao gồm một tủ điều khiển trung tâm chứa vi điều khiển Arduino Uno R3 làm nhiệm vụ đo đạc trực tiếp và điều khiển cục bộ, kết nối nối tiếp với ESP32-C3 đóng vai trò làm card mạng không dây truyền dữ liệu.
+
+Phạm vi nghiên cứu không đi sâu vào việc phát triển các cảm biến chuyên dụng công nghiệp cao cấp mà tập trung vào tích hợp các module cảm biến phổ thông (SHT31, MQ-2, cảm biến lửa hồng ngoại) để đánh giá độ nhạy và tính đúng đắn của thuật toán. Thiết bị chấp hành sử dụng quạt mini và bơm nước mini hoạt động ở điện áp 5VDC thông qua mạch đệm cầu H L298N. Hệ thống truyền thông sử dụng mạng WiFi nội bộ kết nối ra Internet và giao tiếp với broker MQTT công cộng `broker.emqx.io`.
+
+\section{Hướng tiếp cận}
+
+Phương pháp tiếp cận của đề tài là chia hệ thống thành các khối độc lập để thiết kế và kiểm thử trước khi tiến hành tích hợp toàn diện:
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering \textbf{SƠ ĐỒ KIẾN TRÚC HỆ THỐNG PCCC} \\ (Hình ảnh sơ đồ hệ thống sẽ được bổ sung sau)}}
+	\caption{Kiến trúc hệ thống cảnh báo và phòng chữa cháy thông minh.}
+	\label{fig:chapter1_system_arch}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Phát triển khối xử lý cục bộ:} Thiết kế phần cứng trên Arduino Uno, lập trình firmware bare-metal viết bằng C++ trên nền tảng Arduino IDE/PlatformIO nhằm bảo đảm tính thời gian thực khi đo đạc cảm biến và kích hoạt cảnh báo sự cố cháy nổ.
+    \item \textbf{Phát triển khối truyền thông IoT:} Lập trình ESP32-C3 sử dụng thư viện WiFi và PubSubClient để thực hiện giao thức MQTT. Xây dựng bộ đệm UART nối tiếp trên ESP32-C3 để nhận các ký tự từ Uno, phân tích và đóng gói thành chuỗi JSON.
+    \item \textbf{Phát triển ứng dụng giám sát Node-RED:} Triển khai dịch vụ Node-RED, import flow điều khiển và thiết kế giao diện đồ họa GUI (gauges, charts, buttons).
+    \item \textbf{Tích hợp và kiểm thử hệ đo:} Thực hiện các kịch bản thử nghiệm mô phỏng sự cố rò rỉ gas (dùng bật lửa bơm gas vào cảm biến MQ-2) và hỏa hoạn (đưa ngọn lửa lại gần cảm biến ngọn lửa), từ đó hiệu chuẩn các ngưỡng kích hoạt cảnh báo cục bộ và đo đạc độ trễ truyền thông của hệ thống.
+\end{enumerate}

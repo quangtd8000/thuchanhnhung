@@ -1,0 +1,289 @@
+[
+  {
+    "id": "e6d5e6e5aaf1d001",
+    "type": "tab",
+    "label": "ESP32-C3 MQTT Lab",
+    "disabled": false,
+    "info": "Flow hoc MQTT voi ESP32-C3. Topic mac dinh: learn/esp32c3/esp32c3-lab-001/..."
+  },
+  {
+    "id": "f4ed0efa6b5b1001",
+    "type": "mqtt-broker",
+    "name": "broker.emqx.io",
+    "broker": "broker.emqx.io",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {}
+  },
+  {
+    "id": "a2c3a0db36c72001",
+    "type": "comment",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "ESP32-C3 publish JSON moi 2 giay; Node-RED gui ON/OFF/TOGGLE de dieu khien LED",
+    "info": "",
+    "x": 390,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "b70aa6635a7bb001",
+    "type": "mqtt in",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "ESP telemetry",
+    "topic": "learn/esp32c3/esp32c3-lab-001/telemetry",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "f4ed0efa6b5b1001",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "cbbab9ef59a09001",
+        "d43ce073d0feb001"
+      ]
+    ]
+  },
+  {
+    "id": "cbbab9ef59a09001",
+    "type": "debug",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "raw telemetry",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 390,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "d43ce073d0feb001",
+    "type": "function",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "format telemetry",
+    "func": "const p = msg.payload || {};\nmsg.payload = `device=${p.device} counter=${p.counter} uptime=${p.uptime_ms}ms rssi=${p.rssi_dbm}dBm led=${p.led}`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 120,
+    "wires": [
+      [
+        "f2c29dc7a2533001"
+      ]
+    ]
+  },
+  {
+    "id": "f2c29dc7a2533001",
+    "type": "debug",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "readable telemetry",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 620,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "f3a3e7acaef7d001",
+    "type": "mqtt in",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "ESP status",
+    "topic": "learn/esp32c3/esp32c3-lab-001/status",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "f4ed0efa6b5b1001",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 180,
+    "wires": [
+      [
+        "e3d8d305ca137001"
+      ]
+    ]
+  },
+  {
+    "id": "e3d8d305ca137001",
+    "type": "debug",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "online/offline",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 370,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "cc6402ee7a889001",
+    "type": "mqtt in",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "LED state",
+    "topic": "learn/esp32c3/esp32c3-lab-001/led/state",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "f4ed0efa6b5b1001",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 240,
+    "wires": [
+      [
+        "b5c4e8503f5fe001"
+      ]
+    ]
+  },
+  {
+    "id": "b5c4e8503f5fe001",
+    "type": "debug",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "LED state debug",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 380,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "ca595845305ef001",
+    "type": "inject",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "LED ON",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "ON",
+    "payloadType": "str",
+    "x": 110,
+    "y": 340,
+    "wires": [
+      [
+        "ef09e034e54e2001"
+      ]
+    ]
+  },
+  {
+    "id": "f7e75a670cc22001",
+    "type": "inject",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "LED OFF",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "OFF",
+    "payloadType": "str",
+    "x": 110,
+    "y": 390,
+    "wires": [
+      [
+        "ef09e034e54e2001"
+      ]
+    ]
+  },
+  {
+    "id": "e06a8425042e5001",
+    "type": "inject",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "LED TOGGLE",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "TOGGLE",
+    "payloadType": "str",
+    "x": 120,
+    "y": 440,
+    "wires": [
+      [
+        "ef09e034e54e2001"
+      ]
+    ]
+  },
+  {
+    "id": "ef09e034e54e2001",
+    "type": "mqtt out",
+    "z": "e6d5e6e5aaf1d001",
+    "name": "publish LED command",
+    "topic": "learn/esp32c3/esp32c3-lab-001/led/set",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "f4ed0efa6b5b1001",
+    "x": 390,
+    "y": 390,
+    "wires": []
+  }
+]

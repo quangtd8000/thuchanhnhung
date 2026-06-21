@@ -1,0 +1,29 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.clang_complete
+.gcc-flags.json
+.vscode/
+compile_commands.json
+
+# Caches and dependencies
+.cache/
+node_modules/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.bcf
+*.blg
+*.run.xml
+*.synctex.gz
+*-blx.bib
+
+# OS files
+.DS_Store
+Thumbs.db

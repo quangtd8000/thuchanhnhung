@@ -1,0 +1,144 @@
+% Chương 3: SƠ ĐỒ LẮP GHÉP VÀ GIẢI THUẬT ĐIỀU KHIỂN
+
+\chapter{SƠ ĐỒ LẮP GHÉP VÀ GIẢI THUẬT ĐIỀU KHIỂN}
+\label{Chapter3}
+
+Chương này trình bày chi tiết sơ đồ ghép nối phần cứng giữa các khối linh kiện trong hệ thống cảnh báo và phòng chữa cháy thông minh, mô tả giao thức truyền dữ liệu nối tiếp UART hai chiều giữa Arduino và ESP32-C3, đồng thời xây dựng lưu đồ thuật toán điều khiển của hai thiết bị xử lý.
+
+\section{Sơ đồ lắp ghép phần cứng}
+
+Trong hệ thống, \textbf{Arduino Uno R3} đóng vai trò là bộ điều khiển trung tâm tại chỗ, kết nối trực tiếp với các cảm biến đầu vào và cơ cấu chấp hành đầu ra. \textbf{ESP32-C3} hoạt động như một module mở rộng truyền thông không dây kết nối Internet. Sơ đồ ghép nối dây chi tiết giữa các thiết bị được mô phỏng ở Hình~\ref{fig:pccc_schematic_wiring}.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering \textbf{SƠ ĐỒ LẮP GHÉP PHẦN CỨNG HỆ THỐNG PCCC} \\ (Hình ảnh sơ đồ kết nối dây chi tiết sẽ được bổ sung sau)}}
+	\caption{Sơ đồ lắp ghép các linh kiện trong hệ thống phòng chữa cháy thông minh.}
+	\label{fig:pccc_schematic_wiring}
+\end{figure}
+
+Bảng kết nối chân phần cứng chi tiết của vi điều khiển Arduino Uno R3 được trình bày chi tiết trong Bảng~\ref{tab:wiring_uno_pccc}.
+
+\begin{table}[h!]
+	\centering
+	\caption{Bảng phân bổ chân kết nối trên Arduino Uno R3}
+	\label{tab:wiring_uno_pccc}
+	\begin{tabularx}{\textwidth}{l l X}
+		\toprule
+		\tabhead{Chân trên Uno} & \tabhead{Thiết bị kết nối} & \tabhead{Chức năng và Mô tả}\\
+		\midrule
+		\textbf{A2} & Cảm biến khí gas MQ-2 & Đọc điện áp tương tự tỷ lệ nồng độ gas/khói (Analog Input)\\
+		\textbf{A3} & Cảm biến ngọn lửa (Flame) & Đọc điện áp tương tự để phát hiện tia hồng ngoại ngọn lửa\\
+		\textbf{A4 (SDA)} & Cảm biến SHT31 \& LCD I2C & Đường truyền dữ liệu của bus nối tiếp I2C\\
+		\textbf{A5 (SCL)} & Cảm biến SHT31 \& LCD I2C & Đường truyền xung nhịp của bus nối tiếp I2C\\
+		\textbf{D2} & Còi báo động (Buzzer) & Điều khiển bật/tắt còi cảnh báo sự cố (Digital Output)\\
+		\textbf{D8} & Driver L298N - IN1 & Điều khiển chiều quay động cơ Quạt thông gió hút khói\\
+		\textbf{D9} & Driver L298N - IN2 & Điều khiển chiều quay động cơ Quạt thông gió hút khói\\
+		\textbf{D5} & Driver L298N - IN3 & Điều khiển chiều quay động cơ Máy bơm nước chữa cháy\\
+		\textbf{D6} & Driver L298N - IN4 & Điều khiển chiều quay động cơ Máy bơm nước chữa cháy\\
+		\textbf{D10 (RX)} & ESP32-C3 - TX (GPIO 5) & Nhận dữ liệu/lệnh từ xa từ ESP32-C3 qua SoftwareSerial\\
+		\textbf{D11 (TX)} & ESP32-C3 - RX (GPIO 4) & Truyền dữ liệu telemetry lên ESP32-C3 qua SoftwareSerial\\
+		\textbf{5V / GND} & Toàn bộ hệ thống & Cấp nguồn hoạt động và nối đất chung cho các module\\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\section{Giao thức truyền thông UART hai chiều}
+
+Để thực hiện truyền nhận dữ liệu giữa tầng giám sát tại chỗ (Arduino Uno) và tầng truyền thông IoT (ESP32-C3), hai vi điều khiển trao đổi thông tin nối tiếp thông qua chuẩn UART bất đồng bộ ở tốc độ baud mặc định là \textbf{9600 bps}.
+
+\subsection{Chiều truyền dữ liệu Telemetry (từ Arduino Uno đến ESP32-C3)}
+Định kỳ mỗi \textbf{2000 ms (2 giây)}, Arduino Uno sẽ tự động đọc giá trị cảm biến và đóng gói thành một khung truyền dạng chuỗi ký tự văn bản (ASCII) phân tách bằng dấu phẩy, kết thúc bằng ký tự xuống dòng (\texttt{\textbackslash r\textbackslash n}). Định dạng khung truyền như sau:
+
+\begin{equation}
+    \texttt{S,temp,humi,flame,gas,pump\_status,fan\_status\textbackslash{}r\textbackslash{}n}
+\end{equation}
+
+Trong đó:
+\begin{itemize}
+    \item \texttt{S}: Ký tự bắt đầu khung truyền (Start of frame).
+    \item \texttt{temp}: Giá trị nhiệt độ đo từ SHT31 (kiểu float, ví dụ `28.50`).
+    \item \texttt{humi}: Giá trị độ ẩm đo từ SHT31 (kiểu float, ví dụ `65.20`).
+    \item \texttt{flame}: Giá trị ADC đọc từ cảm biến ngọn lửa (kiểu int, từ `0` đến `1023`).
+    \item \texttt{gas}: Giá trị ADC đọc từ cảm biến khí gas MQ-2 (kiểu int, từ `0` đến `1023`).
+    \item \texttt{pump\_status}: Trạng thái máy bơm dập lửa hiện tại (`on` hoặc `off`).
+    \item \texttt{fan\_status}: Trạng thái quạt hút khói hiện tại (`on` hoặc `off`).
+\end{itemize}
+
+Ví dụ một khung truyền thực tế nhận được tại cổng RX của ESP32-C3:
+$$\texttt{S,28.45,60.12,1023,120,off,off\textbackslash{}r\textbackslash{}n}$$
+
+Sau khi ESP32-C3 nhận được đầy đủ chuỗi này từ UART, nó sẽ tiến hành bóc tách các trường dữ liệu và đóng gói thành một bản tin JSON tiêu chuẩn để đẩy lên MQTT Broker:
+\begin{lstlisting}[style=codePython, caption={Cấu trúc bản tin JSON telemetry đẩy lên MQTT}]
+{
+  "device": "esp32c3-lab-001",
+  "temp": 28.45,
+  "humi": 60.12,
+  "flame": 1023.00,
+  "gas": 120.00,
+  "pump": "off",
+  "fan": "off",
+  "rssi_dbm": -52,
+  "uptime_ms": 24050
+}
+\end{lstlisting}
+
+\subsection{Chiều truyền lệnh điều khiển (từ ESP32-C3 đến Arduino Uno)}
+Khi người dùng thực hiện thao tác kích hoạt cưỡng bức quạt thông gió hoặc máy bơm nước trên giao diện Dashboard Node-RED từ xa, một bản tin MQTT chứa lệnh điều khiển sẽ được gửi xuống ESP32-C3 qua topic đăng ký. ESP32-C3 tiếp nhận bản tin, trích xuất chuỗi lệnh và ghi trực tiếp xuống cổng UART nối với Arduino Uno. Các lệnh điều khiển bao gồm:
+\begin{itemize}
+    \item \texttt{B\_ON}: Lệnh cưỡng bức bật Máy bơm nước chữa cháy.
+    \item \texttt{B\_OFF}: Lệnh cưỡng bức tắt Máy bơm nước chữa cháy.
+    \item \texttt{Q\_ON}: Lệnh cưỡng bức bật Quạt hút khói.
+    \item \texttt{Q\_OFF}: Lệnh cưỡng bức tắt Quạt hút khói.
+\end{itemize}
+
+Arduino Uno liên tục đọc bộ đệm truyền nhận UART nối tiếp, tìm kiếm sự xuất hiện của các chuỗi lệnh trên để cập nhật biến trạng thái điều khiển tương ứng.
+
+\section{Giải thuật điều khiển hệ thống}
+
+Hoạt động của hệ thống cảnh báo và phòng chữa cháy thông minh được tối ưu hóa nhờ sự phối hợp giải thuật điều khiển độc lập trên cả hai vi điều khiển.
+
+\subsection{Thuật toán trên vi điều khiển Arduino Uno}
+
+Lưu đồ giải thuật hoạt động của Arduino Uno được trình bày ở Hình~\ref{fig:uno_flowchart}.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][7cm][c]{0.7\textwidth}{\centering \textbf{LƯU ĐỒ THUẬT TOÁN ĐIỀU KHIỂN CỦA ARDUINO UNO} \\ (Hình ảnh lưu đồ sẽ được bổ sung sau)}}
+	\caption{Lưu đồ thuật toán điều khiển cục bộ của Arduino Uno R3.}
+	\label{fig:uno_flowchart}
+\end{figure}
+
+Giải thích hoạt động:
+\begin{enumerate}
+    \item \textbf{Khởi tạo phần cứng:} Cấu hình chân Buzzer và L298N (IN1-IN4) làm ngõ ra, cấu hình chân Serial kết nối với máy tính để debug và chân SoftwareSerial kết nối với ESP32-C3 ở tốc độ 9600. Khởi tạo màn hình LCD 16x2 và cảm biến nhiệt ẩm SHT31.
+    \item \textbf{Đọc dữ liệu từ cảm biến:} Mỗi chu kỳ 500 ms, Arduino tiến hành giao tiếp I2C để đọc giá trị nhiệt độ, độ ẩm từ SHT31, đồng thời thực hiện đọc chuyển đổi analog sang số (ADC) từ cảm biến khí gas MQ-2 và cảm biến ngọn lửa.
+    \item \textbf{Cập nhật LCD:} Các giá trị đo được hiển thị trực quan lên màn hình LCD 16x2.
+    \item \textbf{Xử lý logic tự động:}
+        \begin{itemize}
+            \item Nếu giá trị cảm biến MQ-2 vượt quá ngưỡng an toàn khí gas/khói đặt trước ($\text{THRESHOLD\_GAS} = 400$): Tự động bật quạt hút khói cục bộ (`fanState = true`).
+            \item Nếu giá trị cảm biến ngọn lửa giảm xuống dưới ngưỡng báo động cháy ($\text{THRESHOLD\_FIRE} = 300$): Tự động bật máy bơm phun nước dập lửa cục bộ (`pumpState = true`).
+            \item Nếu xảy ra một trong hai sự cố rò rỉ gas hoặc cháy ngọn lửa: Tự động bật còi báo động (Buzzer) kêu liên tục để báo động cho cư dân xung quanh. Khi môi trường trở lại an toàn, còi sẽ tự động ngắt.
+        \end{itemize}
+    \item \textbf{Xử lý lệnh từ xa qua UART:} Arduino liên tục đọc cổng UART. Nếu nhận được lệnh \texttt{B\_ON} / \texttt{B\_OFF} hoặc \texttt{Q\_ON} / \texttt{Q\_OFF} từ Node-RED gửi xuống qua ESP32, nó sẽ cập nhật trạng thái điều khiển thủ công (\texttt{cmdPumpState} và \texttt{cmdFanState}). Đầu ra quạt được điều khiển bằng biểu thức logic: $\text{fanOn} = \text{isGasDanger} \lor \text{cmdFanState}$. Đầu ra máy bơm được điều khiển bằng: $\text{pumpOn} = \text{isFireDanger} \lor \text{cmdPumpState}$.
+    \item \textbf{Truyền dữ liệu Telemetry:} Định kỳ mỗi 2 giây, Arduino đẩy dữ liệu cảm biến và trạng thái thiết bị chấp hành dạng chuỗi văn bản ASCII xuống ESP32-C3 qua cổng SoftwareSerial.
+\end{enumerate}
+
+\subsection{Thuật toán trên vi điều khiển ESP32-C3}
+
+Lưu đồ giải thuật hoạt động của ESP32-C3 được trình bày ở Hình~\ref{fig:esp32_flowchart}.
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][7cm][c]{0.7\textwidth}{\centering \textbf{LƯU ĐỒ THUẬT TOÁN TRUYỀN THÔNG CỦA ESP32-C3} \\ (Hình ảnh lưu đồ sẽ được bổ sung sau)}}
+	\caption{Lưu đồ thuật toán truyền thông IoT của ESP32-C3.}
+	\label{fig:esp32_flowchart}
+\end{figure}
+
+Giải thích hoạt động:
+\begin{enumerate}
+    \item \textbf{Khởi tạo hệ thống:} Cấu hình cổng UART0 truyền thông báo debug với máy tính (115200 bps) và cổng UART1 kết nối giao tiếp với Arduino Uno (9600 bps, chân RX=4, TX=5). Khởi tạo driver NeoPixel để điều khiển LED RGB built-in.
+    \item \textbf{Kết nối WiFi và MQTT:} ESP32-C3 thiết lập kết nối vào router WiFi cục bộ. Trong lúc kết nối, LED RGB nhấp nháy màu đỏ để báo hiệu. Khi kết nối WiFi thành công, nó tiến hành kết nối vào MQTT Broker `broker.emqx.io`. Trong quá trình này, LED RGB đổi sang màu vàng. Khi kết nối MQTT thành công, LED RGB chuyển sang xanh lá và ESP32 đăng ký subscribe các topic nhận lệnh điều khiển từ xa.
+    \item \textbf{Lắng nghe dữ liệu UART từ Uno:} Trong vòng lặp \texttt{loop()}, ESP32 liên tục kiểm tra bộ đệm nhận UART1. Khi nhận được ký tự kết thúc \texttt{\textbackslash n}, nó tiến hành phân tích chuỗi dữ liệu telemetry từ Uno gửi sang. Nếu chuỗi hợp lệ (đủ số lượng tham số phân cách bằng dấu phẩy), ESP32-C3 nhấp nháy LED RGB màu xanh dương (blinkBlue) để chỉ báo quá trình truyền nhận dữ liệu, sau đó đóng gói dữ liệu đo thành chuỗi JSON và publish lên topic telemetry.
+    \item \textbf{Duy trì kết nối (Keepalive):} Định kỳ gửi bản tin trạng thái thiết bị trực tuyến (status = online) lên MQTT Broker để báo hiệu hoạt động của hệ thống.
+    \item \textbf{Xử lý callback MQTT:} Khi có lệnh điều khiển quạt/bơm gửi xuống từ Node-RED qua topic đăng ký, hàm callback của ESP32-C3 tự động được kích hoạt. Lệnh điều khiển được lọc sạch ký tự thừa, chuyển thành chữ hoa và gửi trực tiếp xuống Uno thông qua cổng truyền nối tiếp UART1 để thực thi.
+\end{enumerate}

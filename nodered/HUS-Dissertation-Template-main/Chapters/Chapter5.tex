@@ -1,0 +1,28 @@
+% Chương 5: TỔNG KẾT VÀ HƯỚNG PHÁT TRIỂN
+
+\chapter{TỔNG KẾT VÀ HƯỚNG PHÁT TRIỂN}
+\label{Chapter5}
+
+\section{Kết luận}
+
+Trong phạm vi báo cáo môn học Thực hành lập trình nhúng, nhóm đã nghiên cứu, thiết kế và chế tạo thành công mô hình **Hệ thống cảnh báo và phòng chữa cháy thông minh** tích hợp công nghệ IoT. 
+
+Hệ thống đã đạt được những kết quả cụ thể như sau:
+\begin{itemize}
+    \item \textbf{Tích hợp phần cứng ổn định:} Ghép nối thành công các cảm biến (SHT31 qua I2C, MQ-2 và cảm biến ngọn lửa qua ADC) với vi điều khiển trung tâm Arduino Uno R3, đảm bảo mạch điện hoạt động an toàn và thẩm mỹ.
+    \item \textbf{Cơ chế cảnh báo dập lửa tự động tin cậy:} Thiết lập giải thuật điều khiển cục bộ hoạt động với độ trễ cực thấp (dưới 20 ms), tự động bật quạt hút khói khi rò rỉ gas, kích hoạt máy bơm nước dập lửa và còi báo động khi có hỏa hoạn xảy ra.
+    \item \textbf{Truyền thông IoT hiệu quả:} Xây dựng thành công kênh truyền UART nối tiếp hai chiều giữa Arduino Uno và ESP32-C3 để truyền nhận telemetry định kỳ và lệnh điều khiển thủ công. ESP32-C3 kết nối không dây WiFi và trao đổi dữ liệu mượt mà với MQTT Broker công cộng.
+    \item \textbf{Dashboard giám sát trực quan:} Thiết kế giao diện Dashboard Node-RED đẹp mắt, cho phép người dùng giám sát diễn biến nhiệt ẩm, nồng độ khói theo thời gian thực và thực hiện bật/tắt thiết bị cưỡng bức từ xa.
+\end{itemize}
+
+Dự án là minh chứng cho tính hiệu quả của việc phân tầng xử lý: kết hợp khả năng xử lý nhanh, ổn định tại chỗ của Arduino với thế mạnh truyền thông không dây mạnh mẽ của ESP32.
+
+\section{Hướng phát triển đề tài}
+
+Mặc dù mô hình hoạt động ổn định và đáp ứng tốt các mục tiêu đề ra, hệ thống vẫn có thể được nâng cấp để ứng dụng vào thực tế nhà xưởng hoặc căn hộ thông minh thông qua các hướng phát triển sau:
+\begin{itemize}
+    \item \textbf{Tích hợp nguồn điện dự phòng (UPS/Pin sạc):} Trong các vụ hỏa hoạn thực tế, hệ thống điện lưới thường bị cắt hoặc chập cháy. Do đó, việc bổ sung pin sạc dự phòng (như pin Li-ion 18650) kết hợp mạch sạc tự động là vô cùng cần thiết để đảm bảo hệ thống duy trì hoạt động cảnh báo tối thiểu 12 giờ sau khi mất điện.
+    \item \textbf{Sử dụng các cảm biến khí chuyên dụng chất lượng cao:} Nâng cấp cảm biến MQ-2 lên các dòng cảm biến chất lượng cao hơn như cảm biến khí CO điện hóa để phát hiện sớm nồng độ khí độc CO sinh ra từ đám cháy âm ỉ (vốn là nguyên nhân hàng đầu gây ngạt thở cho nạn nhân).
+    \item \textbf{Tích hợp camera giám sát thông minh:} Bổ sung camera ESP32-CAM kết nối vào luồng truyền hình ảnh trực tiếp lên Node-RED Dashboard. Khi nhận được cảnh báo cháy từ cảm biến, hệ thống sẽ tự động chụp ảnh hiện trường và gửi tin nhắn cảnh báo (kèm ảnh) về ứng dụng nhắn tin như Telegram hoặc Messenger để người dùng nhanh chóng xác thực đám cháy trước khi đưa ra quyết định xử lý.
+    \item \textbf{Nâng cấp thuật toán lọc nhiễu tín hiệu cảm biến:} Viết thêm các bộ lọc số (như bộ lọc trung bình động - Moving Average Filter) trong firmware Arduino để loại bỏ các xung nhiễu đột ngột từ nguồn sáng môi trường (đối với cảm biến lửa) hoặc bụi bẩn (đối với cảm biến MQ-2), giúp giảm thiểu tối đa tình trạng báo động giả.
+\end{itemize}

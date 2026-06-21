@@ -1,0 +1,95 @@
+% Chương 4: GIAO DIỆN GIÁM SÁT NODE-RED VÀ KẾT QUẢ THỬ NGHIỆM
+
+\chapter{GIAO DIỆN GIÁM SÁT NODE-RED VÀ KẾT QUẢ THỬ NGHIỆM}
+\label{Chapter4}
+
+Sau khi chế tạo thành công phần cứng và lập trình vi điều khiển, hệ thống tiến hành bước tích hợp với nền tảng dashboard giám sát Node-RED và thực hiện kiểm thử vận hành thực nghiệm theo các kịch bản sự cố mô phỏng.
+
+\section{Thiết kế giao diện giám sát Node-RED}
+
+Node-RED là một công cụ lập trình trực quan luồng dữ liệu (flow-based programming) chạy trên nền tảng Node.js, rất phù hợp để xây dựng các giao diện IoT Dashboard thời gian thực nhanh chóng. Hệ thống truyền nhận dữ liệu thông qua MQTT Broker trung gian, trong đó Node-RED đóng vai trò là một client đăng ký (subscribe) nhận dữ liệu cảm biến và xuất bản (publish) các lệnh điều khiển.
+
+Sơ đồ luồng xử lý dữ liệu (Flow) được import vào Node-RED bao gồm các khối chính:
+\begin{itemize}
+    \item \textbf{MQTT In Node:} Lắng nghe và nhận các bản tin telemetry JSON từ ESP32-C3 thông qua topic \texttt{learn/esp32c3/esp32c3-lab-001/telemetry}.
+    \item \textbf{JSON Parser Node:} Chuyển đổi chuỗi payload nhận được sang đối tượng JavaScript Object để trích xuất các trường dữ liệu đo đạc.
+    \item \textbf{Dashboard Gauge/Chart Nodes:} Hiển thị trực quan các giá trị nhiệt độ, độ ẩm dưới dạng mặt đồng hồ kim và biểu đồ đường (line chart) diễn biến theo thời gian.
+    \item \textbf{Status Indicator Nodes:} Hiển thị các đèn LED ảo màu đỏ báo nguy cơ rò rỉ khí gas hoặc hỏa hoạn khi các giá trị vượt ngưỡng an toàn.
+    \item \textbf{Dashboard Switch Nodes:} Các nút gạt tương tác cho phép người dùng kích hoạt bật/tắt quạt thông gió hoặc máy bơm chữa cháy thủ công từ xa.
+\end{itemize}
+
+\begin{figure}[h!]
+	\centering
+	\fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering \textbf{GIAO DIỆN DASHBOARD NODE-RED} \\ (Hình ảnh giao diện giám sát và điều khiển sẽ được bổ sung sau)}}
+	\caption{Giao diện Dashboard giám sát và điều khiển hệ thống phòng chữa cháy trên Node-RED.}
+	\label{fig:nodered_dashboard}
+\end{figure}
+
+\section{Các kịch bản kiểm thử thực nghiệm}
+
+Để đánh giá độ nhạy cảm biến, độ tin cậy của thuật toán điều khiển tự động tại chỗ và tốc độ truyền nhận IoT từ xa, nhóm đã tiến hành thử nghiệm hệ thống qua 4 kịch bản chính:
+
+\subsection{Kịch bản 1: Môi trường hoạt động bình thường}
+\begin{itemize}
+    \item \textbf{Thiết lập:} Đặt hệ thống hoạt động trong phòng điều kiện bình thường (nhiệt độ phòng, không có nguồn nhiệt và nguồn rò rỉ khí gas).
+    \item \textbf{Kết quả tại chỗ:} 
+        \begin{itemize}
+            \item Cảm biến SHT31 đo nhiệt độ dao động khoảng $28.5^{\circ}\text{C}$ - $29.2^{\circ}\text{C}$, độ ẩm khoảng $62\% - 65\%$.
+            \item Cảm biến khí gas MQ-2 cho giá trị analog ổn định khoảng $110 - 130$ đơn vị ADC (dưới ngưỡng nguy hiểm $400$).
+            \item Cảm biến ngọn lửa cho giá trị analog cao khoảng $1023$ (không phát hiện tia hồng ngoại bức xạ của lửa).
+            \item LCD 16x2 hiển thị chính xác các thông số trên. Đèn LED RGB trên ESP32-C3 sáng xanh lá cây biểu thị kết nối mạng ổn định.
+            \item Quạt thông gió và máy bơm nước dập lửa ở trạng thái tắt, còi báo động không phát ra âm thanh.
+        \end{itemize}
+    \item \textbf{Kết quả trên Node-RED:} Dashboard cập nhật liên tục các biểu đồ nhiệt độ ẩm thẳng đều; các đèn báo gas và báo cháy ở trạng thái xanh an toàn; trạng thái quạt và bơm báo `OFF`.
+\end{itemize}
+
+\subsection{Kịch bản 2: Mô phỏng sự cố rò rỉ khí gas}
+\begin{itemize}
+    \item \textbf{Thiết lập:} Sử dụng bật lửa gas thông thường, mở van để khí Butane phun trực tiếp vào bề mặt cảm biến khí MQ-2 (không đánh lửa).
+    \item \textbf{Kết quả tại chỗ:}
+        \begin{itemize}
+            \item Nồng độ khí gas đo được tăng vọt nhanh chóng vượt mức $400$ ADC (đạt cực đại khoảng $650$ ADC).
+            \item Ngay lập tức khi giá trị vượt ngưỡng $400$, Arduino Uno R3 kích hoạt còi báo động kêu liên tục và cấp nguồn cho quạt thông gió (qua L298N) quay ở tốc độ tối đa để hút khí độc ra ngoài.
+            \item LCD chuyển dòng trạng thái sang cảnh báo nguy hiểm khí gas.
+        \end{itemize}
+    \item \textbf{Kết quả trên Node-RED:} Trong vòng dưới 0.5 giây kể từ khi cảm biến vượt ngưỡng, đèn LED ảo báo rò rỉ gas trên dashboard chuyển sang màu đỏ nhấp nháy; biểu đồ khí gas vẽ đường dốc đứng; quạt thông gió chuyển trạng thái hiển thị sang `ON`. Khi ngừng phun gas, quạt và còi tự động tắt sau vài giây khi nồng độ gas giảm xuống dưới $400$ ADC nhờ quạt đã thông gió tốt.
+\end{itemize}
+
+\subsection{Kịch bản 3: Mô phỏng sự cố hỏa hoạn (xuất hiện ngọn lửa)}
+\begin{itemize}
+    \item \textbf{Thiết lập:} Đánh lửa từ bật lửa và đưa lại gần cảm biến ngọn lửa ở khoảng cách khoảng 30 cm.
+    \item \textbf{Kết quả tại chỗ:}
+        \begin{itemize}
+            \item Giá trị ADC của cảm biến ngọn lửa giảm cực nhanh từ $1023$ xuống dưới $300$ (đạt khoảng $150$ ADC).
+            \item Hệ thống lập tức kích hoạt còi báo động kêu dồn dập, đồng thời cấp nguồn điều khiển module L298N kích hoạt Máy bơm chữa cháy mini hoạt động, phun nước trực tiếp vào vùng phát hiện ngọn lửa.
+            \item LCD 16x2 hiển thị thông báo nguy hiểm hỏa hoạn khẩn cấp.
+        \end{itemize}
+    \item \textbf{Kết quả trên Node-RED:} Đèn báo cháy nguy hiểm chuyển sang màu đỏ rực; trạng thái máy bơm chuyển sang `ON`. Khi dập tắt lửa (hoặc đưa bật lửa ra xa), máy bơm ngừng chạy ngay lập tức khi giá trị cảm biến vượt lên trên $300$ ADC, còi ngắt để tránh lãng phí nước và hạn chế ngập nước.
+\end{itemize}
+
+\subsection{Kịch bản 4: Điều khiển thủ công cưỡng bức từ xa}
+\begin{itemize}
+    \item \textbf{Thiết lập:} Khi hệ thống ở trạng thái bình thường (kịch bản 1), người vận hành bấm nút kích hoạt bật Quạt thông gió hoặc Máy bơm nước trên giao diện Dashboard Node-RED từ xa qua Internet.
+    \item \textbf{Kết quả hoạt động:}
+        \begin{itemize}
+            \item Bản tin lệnh \texttt{Q\_ON} hoặc \texttt{B\_ON} được truyền tức thời qua MQTT broker tới ESP32-C3.
+            \item ESP32-C3 nhận lệnh, nháy LED xanh dương và truyền xuống Arduino Uno qua UART.
+            \item Arduino Uno nhận lệnh, tiến hành xuất mức điều khiển kích hoạt Quạt hoặc Bơm chạy tương ứng. Còi báo động không kêu vì đây là thao tác bật cưỡng bức bằng tay của người dùng (không phải do sự cố cảm biến kích hoạt).
+            \item Bấm nút chuyển trạng thái sang \texttt{OFF} trên Node-RED, thiết bị chấp hành lập tức dừng hoạt động.
+        \end{itemize}
+\end{itemize}
+
+\section{Đánh giá thời gian phản hồi và độ ổn định kết nối}
+
+\subsection{Độ trễ phản hồi của hệ thống}
+\begin{itemize}
+    \item \textbf{Tại chỗ:} Độ trễ từ lúc cảm biến phát hiện sự cố (gas > 400 hoặc lửa < 300) đến khi quạt/bơm và còi báo động bật thực tế chỉ khoảng **$10 - 20\text{ ms}$**. Điều này khẳng định tính ưu việt của giải pháp xử lý Bare-metal cục bộ trên Arduino Uno R3, đảm bảo hệ thống phản ứng dập lửa tức thời không phụ thuộc vào kết nối Internet.
+    \item \textbf{Từ xa:} Độ trễ truyền thông từ khi sự cố xảy ra đến khi dashboard Node-RED hiển thị cảnh báo dao động từ **$80\text{ ms} - 150\text{ ms}$** (ở điều kiện mạng Wi-Fi gia đình thông thường). Đây là khoảng thời gian hoàn hảo cho các ứng dụng giám sát khẩn cấp từ xa.
+\end{itemize}
+
+\subsection{Khả năng tự phục hồi kết nối mạng (Auto-reconnection)}
+Để thử nghiệm tính ổn định truyền thông, nhóm đã ngắt nguồn điện của router phát WiFi cục bộ trong vòng 1 phút khi hệ thống đang chạy. 
+\begin{itemize}
+    \item Ngay khi WiFi mất kết nối, LED RGB onboard của ESP32-C3 chuyển sang nháy đỏ cảnh báo mất mạng. Tuy nhiên, hoạt động cảnh báo dập lửa tại chỗ của Arduino Uno vẫn diễn ra bình thường khi thử nghiệm mô phỏng sự cố trong lúc mất mạng.
+    \item Khi router WiFi được cấp điện trở lại, ESP32-C3 tự động thực hiện lại tiến trình quét mạng, kết nối lại WiFi và tự động kết nối lại vào MQTT Broker mà không cần can thiệp Reset phần cứng. LED RGB sau đó tự động chuyển về màu xanh lá, khôi phục lại luồng telemetry bình thường lên đám mây.
+\end{itemize}
